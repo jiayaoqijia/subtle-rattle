@@ -1,0 +1,15 @@
+{
+  "name": "subtle-rattle",
+  "owner": {
+    "name": "jiayaoqijia",
+    "url": "https://github.com/jiayaoqijia"
+  },
+  "description": "Use subtle-rattle, the Choice and constant-time comparisons and selections of the crate subtle 2.6.1 with proofs, for Rattle: ct_eq, ct_gt, ct_lt, conditional_select and CtOption over masks.",
+  "plugins": [
+    {
+      "name": "subtle-rattle",
+      "source": "./",
+      "description": "Use subtle-rattle, the Choice and constant-time comparisons and selections of the crate subtle 2.6.1 with proofs, for Rattle: ct_eq, ct_gt, ct_lt, conditional_select and CtOption over masks."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+-- Copyright 2026 The subtle-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.example.crate.given use lookup-given
+from RattleGenerated.Prelude use cond, ltb, ℕ, ◌-◌, ◌≡◌, ◌≤◌
+from native.List use get_or
+
+-- `found` is the entry at `want` once the loop has passed it, and 0 before.
+abbrev pub lookup {𝓁} : lookup-given {𝓁, _}
+lookup = record {
+  loop-i = λ now. (now.i ≤ 8) × (now.found ≡ cond (ltb now.want now.i) (get_or now.table.now now.want 0) 0);
+  loop-i-measure = λ now. 8 - now.i;
+}

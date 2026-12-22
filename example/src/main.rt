@@ -1,0 +1,55 @@
+// Copyright 2026 The subtle-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! A tag check, a maximum and a table lookup, each by masks, and proofs of what they give.
+
+#![targets("x86_64-linux")]
+
+use subtle::{ConditionallySelectable, ConstantTimeEq, ConstantTimeGreater, ConstantTimeLess, CtOption};
+
+ghost { from native.List use get_or };
+
+/// Whether the tag that came with a message is the one computed: a decision on all 16 bytes at once.
+#[total]
+pub fn tag_matches(expected: &[u8; 16], got: &[u8; 16]) -> bool
+    ensures { (result ≡ true) ↔ (expected.now ≡ got.now) }
+{
+    bool::from(expected.ct_eq(got))
+}
+
+/// The larger of two numbers, chosen by a mask
+#[total]
+pub fn larger(a: u64, b: u64) -> u64
+    ensures { result ≡ max a b }
+{
+    u64::conditional_select(&b, &a, a.ct_gt(&b))
+}
+
+/// The entry of a table at `want`, if there is one. Every entry is read, so the address doesn't depend on `want`.
+#[total]
+pub fn lookup(table: &[u32; 8], want: u64) -> CtOption<u32>
+    ensures { result ≡ cond (ltb want 8) (Some (get_or table.now want 0)) None }
+{
+    let mut found: u32 = 0;
+    let mut i: usize = 0;
+    while i < 8 {
+        found.conditional_assign(&table[i], (i as u64).ct_eq(&want));
+        i += 1;
+    }
+    CtOption::new(found, want.ct_lt(&8))
+}
+
+#[unconfined]
+fn main() {
+    let tag = [7u8; 16];
+    let mut other = tag;
+    other[15] = 8;
+    println!("same tag: {}, another tag: {}", tag_matches(&tag, &tag), tag_matches(&tag, &other));
+    println!("larger of 3 and 9: {}", larger(3, 9));
+    let table: [u32; 8] = [10, 11, 12, 13, 14, 15, 16, 17];
+    println!("entry 5: {}, entry 9: {}", lookup(&table, 5).unwrap_or(0), lookup(&table, 9).unwrap_or(0));
+    println!("entry 9 is there: {}", bool::from(lookup(&table, 9).is_some()));
+    assert!(tag_matches(&tag, &tag) && !tag_matches(&tag, &other));
+    assert!(larger(3, 9) == 9 && larger(9, 3) == 9 && larger(4, 4) == 4);
+    assert!(lookup(&table, 5).unwrap_or(0) == 15);
+}
